@@ -1,55 +1,67 @@
 # insurance-claims-ml
 
-Predicting a driver's annual car-insurance claim cost (`annual_claim_cost`, ILS) for the coming policy year,
-using only information known before the policy is signed.
+<div dir="rtl">
 
-## Files
+חיזוי עלות התביעות השנתית של נהג בביטוח רכב (`annual_claim_cost`, בש"ח) לשנת הפוליסה הקרובה,
+רק על סמך מידע שידוע לפני חתימת הפוליסה.
 
-| File | Content |
+## קבצים
+
+| קובץ | תוכן |
 |---|---|
-| `notebook.ipynb` | Full analysis: exploration, `prepare_data`, feature engineering, models with 10-fold CV, complexity curve, error analysis, fairness analysis, final models |
-| `model.pkl` | Trained **Elastic Net** pipeline (with pairwise interactions), as required by the assignment |
-| `best_model.pkl` | Our lowest-RMSE model: a blend of a Poisson GLM (0.8) and gradient boosting (0.2) |
-| `requirements.txt` | Python packages and versions |
+| `notebook.ipynb` | הניתוח המלא: חקר הנתונים, `prepare_data`, הנדסת פיצ'רים, מודלים עם 10-fold CV, עקומת מורכבות, ניתוח שגיאות, ניתוח הוגנות, מודלים סופיים |
+| `model.pkl` | pipeline מאומן של **Elastic Net** (עם אינטראקציות זוגיות), כפי שהמטלה דורשת |
+| `best_model.pkl` | המודל עם ה-RMSE הנמוך ביותר שלנו: blend של Poisson GLM (0.8) ו-gradient boosting (0.2) |
+| `requirements.txt` | חבילות Python וגרסאות |
 
-## Setup
+## התקנה
 
-Requires Python 3.10+ (developed on 3.14).
+נדרש Python 3.10 ומעלה (פותח על 3.14).
+
+</div>
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Place `dataset.csv` in the project root (it is not committed to the repository).
+<div dir="rtl">
 
-## Running
+יש לשים את `dataset.csv` בתיקיית השורש של הפרויקט (הוא לא נשמר ב-repository).
 
-Open `notebook.ipynb` and run all cells (about 15 minutes on an 8-core laptop; most of the time is the nested
-cross-validation of the Elastic Net). Running it writes `model.pkl` and `best_model.pkl`.
+## הרצה
 
-To score new drivers, define `prepare_data` by running the notebook (sections 1–3), then:
+לפתוח את `notebook.ipynb` ולהריץ את כל התאים (כ-15 דקות על מחשב נייד עם 8 ליבות; רוב הזמן הוא ה-nested
+cross-validation של ה-Elastic Net). ההרצה כותבת את `model.pkl` ואת `best_model.pkl`.
+
+כדי לתמחר נהגים חדשים, יש להגדיר את `prepare_data` על ידי הרצת המחברת (סעיפים 1–3), ואז:
+
+</div>
 
 ```python
 import joblib, pandas as pd
-df_test = pd.read_csv("new_drivers.csv")          # same columns as dataset.csv, target not needed
+df_test = pd.read_csv("new_drivers.csv")          # אותן עמודות כמו dataset.csv, המטרה לא נדרשת
 X = prepare_data(df_test)
 y_pred = joblib.load("model.pkl").predict(X)
 ```
 
-## Model summary
+<div dir="rtl">
 
-- **Features:** 22 pre-policy fields, plus 9 engineered features: missing-value indicators, experience ratio, claims
-  per licence year, night km, young × engine power, age bands, and log transforms. Leakage fields (`current_premium`,
-  `claim_count`, `at_fault`, `days_to_settlement`, `police_report_filed`) and IDs are excluded.
-- **Validation:** 80/20 train/test split. Model selection uses 10-fold CV on the 80% only, with hyper-parameters
-  tuned by nested `GridSearchCV`. All preprocessing is inside the scikit-learn `Pipeline`.
-- **Results (10-fold CV RMSE on the training part / RMSE on the 20% test set):**
+## סיכום המודל
 
-  | Model | CV RMSE | Test RMSE |
+- **פיצ'רים:** 22 שדות שידועים לפני הפוליסה, ועוד 9 פיצ'רים מהונדסים: אינדיקטורים לערכים חסרים, יחס ניסיון,
+  תביעות לשנת רישיון, ק"מ בלילה, גיל צעיר × כוח מנוע, קבוצות גיל וטרנספורמציות לוג. שדות הדליפה
+  (`current_premium`, `claim_count`, `at_fault`, `days_to_settlement`, `police_report_filed`) והמזהים לא נכללים.
+- **ולידציה:** חלוקה של 80/20 לאימון ובדיקה. בחירת המודל משתמשת ב-10-fold CV על ה-80% בלבד, וההיפר-פרמטרים
+  מכווננים ב-`GridSearchCV` מקונן. כל העיבוד המקדים נמצא בתוך ה-`Pipeline` של scikit-learn.
+- **תוצאות (RMSE ב-10-fold CV על חלק האימון / RMSE על סט הבדיקה של 20%):**
+
+  | מודל | CV RMSE | Test RMSE |
   |---|---|---|
-  | Constant (mean) | 7,665 | 7,080 |
-  | Elastic Net, main effects | 6,779 | 6,260 |
+  | קבוע (ממוצע) | 7,665 | 7,080 |
+  | Elastic Net, השפעות עיקריות | 6,779 | 6,260 |
   | Random Forest (`min_samples_leaf=20`) | 6,604 | 6,096 |
-  | Elastic Net + interactions (`model.pkl`) | 6,542 | 6,026 |
+  | Elastic Net + אינטראקציות (`model.pkl`) | 6,542 | 6,026 |
   | Poisson GLM + gradient boosting (`best_model.pkl`) | 6,409 | 5,997 |
+
+</div>
